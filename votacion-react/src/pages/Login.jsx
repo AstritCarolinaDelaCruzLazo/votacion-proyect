@@ -1,49 +1,63 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext';
-import AuthLayout from '../components/AuthLayout';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 
 export default function Login() {
-  const [dni, setDni] = useState('');
-  const [password, setPassword] = useState('');
+  const [dni, setDni] = useState("");
+  const [pwd, setPwd] = useState("");
+  const navigate = useNavigate();
   const { login } = useAuth();
-  const nav = useNavigate();
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    login({ id: 'user1', name: 'Usuario', dni });
-    nav('/verify/face');
-  }
+  const handleLogin = () => {
+    if (!dni || !pwd) return alert("Ingrese DNI y contraseña.");
+    login();
+    navigate("/verificacion/rostro");
+  };
 
   return (
-    <AuthLayout title="Ingreso">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium">DNI</label>
-          <input
-            className="w-full border rounded-lg p-2 mt-1 focus:ring-2 focus:ring-onpeBlue"
-            value={dni}
-            onChange={e => setDni(e.target.value)}
-            required
-          />
+    <div className="container-fluid vh-100 d-flex" style={{ backgroundColor: "#f4f4f4" }}>
+      {/* Izquierda */}
+      <div className="col-md-6 bg-dark text-white d-flex flex-column justify-content-center align-items-center">
+        <div
+          className="d-flex align-items-center justify-content-center shadow-sm"
+          style={{ width: 280, height: 280, borderRadius: 8, backgroundColor: "#e5e7eb" }}
+        >
+          <img src="/onpe.png" alt="ONPE" style={{ width: 200 }} />
         </div>
-        <div>
-          <label className="block text-sm font-medium">Contraseña</label>
+        <h2 className="mt-4 fw-bold">Bienvenido</h2>
+        <p className="mb-0">ONPE</p>
+      </div>
+
+      {/* Derecha */}
+      <div className="col-md-6 d-flex flex-column justify-content-center align-items-center px-5">
+        <h1 className="display-5 fw-bold text-center mb-5">Iniciar sesión</h1>
+
+        <div className="w-100" style={{ maxWidth: 420 }}>
+          <input
+            className="form-control mb-3"
+            placeholder="DNI"
+            value={dni}
+            onChange={(e) => setDni(e.target.value)}
+          />
           <input
             type="password"
-            className="w-full border rounded-lg p-2 mt-1 focus:ring-2 focus:ring-onpeBlue"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
+            className="form-control mb-3"
+            placeholder="Contraseña"
+            value={pwd}
+            onChange={(e) => setPwd(e.target.value)}
           />
+          <button type="button" className="btn btn-dark w-100" onClick={handleLogin}>
+            Continuar
+          </button>
+          <button
+            type="button"
+            className="btn btn-link w-100 mt-2"
+            onClick={() => navigate("/registro")}
+          >
+            Registrarse
+          </button>
         </div>
-        <button type="submit" className="w-full bg-black text-white py-2 rounded-lg hover:bg-gray-800">
-          Iniciar sesión
-        </button>
-        <p className="text-sm text-right text-gray-500 hover:underline cursor-pointer">
-          ¿Olvidaste tu contraseña?
-        </p>
-      </form>
-    </AuthLayout>
+      </div>
+    </div>
   );
 }

@@ -1,34 +1,17 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useContext, useState } from "react";
 
-// Context para manejar autenticación y estado de verificación.
-// En producción este estado debe persistir en backend / JWT.
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null); // {id, name, verified: boolean}
-  const [verified, setVerified] = useState(false);
-
-  function login(userData) {
-    setUser(userData);
-    setVerified(false); // al iniciar sesión, exige verificación
-  }
-
-  function logout() {
-    setUser(null);
-    setVerified(false);
-  }
-
-  function markVerified() {
-    setVerified(true);
-  }
+  const [isAuth, setIsAuth] = useState(() => localStorage.getItem("isAuth") === "true");
+  const login = () => { localStorage.setItem("isAuth", "true"); setIsAuth(true); };
+  const logout = () => { localStorage.removeItem("isAuth"); setIsAuth(false); };
 
   return (
-    <AuthContext.Provider value={{ user, verified, login, logout, markVerified }}>
+    <AuthContext.Provider value={{ isAuth, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-export function useAuth() {
-  return useContext(AuthContext);
-}
+export function useAuth() { return useContext(AuthContext); }
